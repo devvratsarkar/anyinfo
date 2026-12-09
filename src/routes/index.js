@@ -41,7 +41,7 @@ const MyTabs = () => {
       <Bottomtab.Screen name="Explore" component={ExploreRoute} />
       <Bottomtab.Screen name="Favourite" component={FavouriteScreen} />
       <Bottomtab.Screen name="Map" component={MapScreen} />
-      <Bottomtab.Screen name="More" component={MoreScreenRoute} />
+      <Bottomtab.Screen name="More" component={MoreScreenRoute} options={{headerShown: false}} />
     </Bottomtab.Navigator>
   );
 };
