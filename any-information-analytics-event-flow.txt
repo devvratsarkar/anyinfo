@@ -1,0 +1,35 @@
+
+
+
+##########################################
+# Any Information Analytics Event Fields #
+##########################################
+1. logAppOpen
+2. logSignIn
+3. logSignUp
+4. logScreenView
+5. logSearch
+6. logSelectItem
+7. logSelectContent
+8. logShare
+9. logViewItemList
+10. logViewItem
+11. logViewCart
+12. logAddToCart
+13. logBeginCheckout
+
+
+# Corresponding Methods for Calling analytics 
+
+1. captureAppOpen()
+2. captureUserLogin(loginType)
+3. captureUserSignUp(signUpType)
+4. captureScreenLoader(className,screenName)
+5. captureSearch(keyword)
+6. captureSelectedItem(itemId,name)
+7. captureSelectedContent(itemId,contentType)
+8. captureLogShare(itemId,contentType,method)
+9. captureViewItemList(itemListName)
+10. captureCustomEvent(eventName,payload)
+
+#############################################

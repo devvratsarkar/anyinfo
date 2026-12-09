@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Any Information</string>
+    <string name = "GOOGLE_API_KEY">AIzaSyDSX5cMWktR3MiF6B4N0oi2Ph6QqJhMacI</string>
+    <string name="google_app_id">1:880265964362:android:69add098614a6cf4daafb3</string>
+
+    <string name="gcm_defaultSenderId">anyinformation-417</string>
+
+</resources>
