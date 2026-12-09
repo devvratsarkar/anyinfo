@@ -29,6 +29,16 @@ export default {
       });
     },
 
+    [ActionTypes.BOOKMARK]: (state, action) => {
+      if (!Array.isArray(action.data)) return state;
+      return state.withMutations(stateMap => {
+        stateMap.set('isLoading', false);
+        stateMap.set('bookmarkDetails', action.data);
+        stateMap.set('isBookmarkFound', true);
+        stateMap.set('isBookmarkError', false);
+      });
+    },
+
     [ActionTypes.BOOKMARK_ERROR]: (state, action) => {
       return state.withMutations(stateMap => {
         stateMap.set('isBookmarkError', true);

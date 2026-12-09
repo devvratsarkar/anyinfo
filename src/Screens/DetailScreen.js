@@ -19,9 +19,9 @@ import {
   isLoading,
   isNearbyError,
   getNextPageToken,
-  bookmarkData,
 } from '../selectors/Nearby';
 import {getToken, getTokenType, guestFlow} from '../selectors/Login';
+import {getBookmarkDetails} from '../selectors/Bookmark';
 
 import {createStructuredSelector} from 'reselect';
 import {FlatList} from 'react-native';
@@ -40,7 +40,7 @@ const stateSelector = createStructuredSelector({
   getToken: getToken,
   getTokenType: getTokenType,
   getNextPageToken: getNextPageToken,
-  bookmarkData: bookmarkData,
+  getBookmarkDetails: getBookmarkDetails,
   guestFlow: guestFlow,
 });
 
@@ -57,10 +57,19 @@ export const DetailScreen = props => {
     getToken,
     getTokenType,
     getNextPageToken,
-    bookmarkData,
+    getBookmarkDetails,
     guestFlow,
   } = useSelector(stateSelector);
-  const hasNearbyItems = Array.isArray(nearbyDetails) && nearbyDetails.length > 0;
+  const bookmarkedIds = new Set(
+    Array.isArray(getBookmarkDetails) ? getBookmarkDetails.map(b => b.place_id).filter(Boolean) : [],
+  );
+  const mergedNearby = Array.isArray(nearbyDetails)
+    ? nearbyDetails.map(item => ({
+        ...item,
+        bookmark: bookmarkedIds.has(item.place_id),
+      }))
+    : [];
+  const hasNearbyItems = mergedNearby.length > 0;
   const [locationFailed, setLocationFailed] = useState(false);
   const isWaitingForResults = !locationFailed && !isNearbyFound && !isNearbyError;
   const showLoader = isLoading || isWaitingForResults;
@@ -182,7 +191,8 @@ export const DetailScreen = props => {
       )}
       {hasNearbyItems ? (
         <FlatList
-          data={nearbyDetails}
+          contentContainerStyle={{paddingTop: 12, paddingBottom: 16}}
+          data={mergedNearby}
           renderItem={props => (
             <DetailCard
               {...props}

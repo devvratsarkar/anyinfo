@@ -1,7 +1,6 @@
 import React from 'react';
-import {Alert, View, Text, StyleSheet, Image, Share, TouchableOpacity} from 'react-native';
+import {Alert, View, Text, StyleSheet, Share, TouchableOpacity} from 'react-native';
 import {color} from '../../constants/color';
-import {CALL_DIRECTION_ICON} from '../../constants/images';
 import VALUES from '../../constants/values';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import {
@@ -61,7 +60,7 @@ export const DetailCard = props => {
           <TouchableOpacity
             style={styles.actionBtn}
             onPress={() => props.proceedForCalling(props.item.place_id)}>
-            <Image style={styles.actionImg} source={CALL_DIRECTION_ICON.call} />
+            <Icon name="call" size={22} color={color.primary} />
             <Text style={styles.actionLabel}>Call</Text>
           </TouchableOpacity>
 
@@ -69,7 +68,7 @@ export const DetailCard = props => {
           <TouchableOpacity
             style={styles.actionBtn}
             onPress={() => openMap(coordinates?.latitude, coordinates?.longitude, props.item.name)}>
-            <Image style={styles.actionImg} source={CALL_DIRECTION_ICON.direction} />
+            <Icon name="near-me" size={22} color="#475569" />
             <Text style={styles.actionLabel}>Navigate</Text>
           </TouchableOpacity>
         </View>
@@ -84,9 +83,9 @@ export const DetailCard = props => {
           style={styles.footerBtn}
           onPress={() => props.proceedForBookmark(props.item)}>
           <Icon
-            name={props.favourite ? 'delete' : 'favorite'}
+            name={props.favourite ? 'delete' : (props.item.bookmark ? 'favorite' : 'favorite-border')}
             size={20}
-            color={props.favourite ? '#EF4444' : (props.item.bookmark ? color.secondary : '#B0B8C8')}
+            color={props.favourite ? '#EF4444' : (props.item.bookmark ? '#EF4444' : '#B0B8C8')}
           />
           <Text style={[styles.footerTxt, props.item.bookmark && !props.favourite && {color: color.secondary}]}>
             {props.favourite ? 'Delete' : 'Like'}
