@@ -1,5 +1,5 @@
 import React, {useEffect, useState, useCallback} from 'react';
-import {View, Text, FlatList} from 'react-native';
+import {FlatList} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {CustomCard} from '../components/Card';
 import {useDispatch, useSelector} from 'react-redux';
@@ -114,7 +114,7 @@ export const FavouriteScreen = () => {
   };
 
   return (
-    <SafeAreaView style={{flex: 1}}>
+    <SafeAreaView style={{flex: 1, backgroundColor: '#F7F8FA'}}>
       {isLoading && <Loader isLoading={isLoading} />}
       {getBookmarkDetails && getBookmarkDetails.length > 0 ? (
         <FlatList
@@ -138,3 +138,4 @@ export const FavouriteScreen = () => {
     </SafeAreaView>
   );
 };
+

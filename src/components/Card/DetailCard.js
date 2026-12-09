@@ -118,7 +118,7 @@ export const DetailCard = props => {
 const styles = StyleSheet.create({
   mainContainer: {
     marginHorizontal: 12,
-    marginVertical: 8,
+    marginBottom: 12,
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     borderWidth: 1,
