@@ -17,15 +17,22 @@ import React, {useEffect} from 'react';
 import 'react-native-gesture-handler';
 import {ScrollView, TouchableOpacity} from 'react-native-gesture-handler';
 import {View, Text, StyleSheet, Image, ActivityIndicator} from 'react-native';
+import {useDispatch} from 'react-redux';
 
 import VALUES from '../constants/values';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {captureAppOpen, strongMove} from '../utils';
+import {captureAppOpen} from '../utils';
+import {ActionTypes} from '../constants/actionTypes';
 
 export const SplashScreen = props => {
+  const dispatch = useDispatch();
+
   useEffect(() => {
     captureAppOpen();
-    setTimeout(() => strongMove(props.navigation, 'Login'), 3000);
+    const timer = setTimeout(() => {
+      dispatch({type: ActionTypes.INITIATE_SKIP, payload: 'GUEST'});
+    }, 3000);
+    return () => clearTimeout(timer);
   }, []);
 
   return (

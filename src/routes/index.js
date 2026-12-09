@@ -4,14 +4,11 @@
 import React, {useState, useEffect} from 'react';
 import {createStackNavigator} from '@react-navigation/stack';
 import {SplashScreen} from '../Screens/SPLASHSCREEN';
-import {LoginScreen} from '../Screens/LoginScreen';
-import {RegisterScreen} from '../Screens/RegisterScreen';
 import {FavouriteScreen} from '../Screens/FavouriteScreen';
 import {ExploreScreen, NearBySearchScreen} from '../Screens/ExploreScreen';
 import {MoreScreen} from '../Screens/MoreScreen';
 
 import {MapFlow, MapScreen} from '../Screens/MapScreen';
-import {NotFoundScreen} from '../Screens/NotFoundScreen';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {CustomTabs} from '../components/CustomTabs';
 import {AccountInfoScreen} from '../Screens/More/AccountInfoScreen';
@@ -84,26 +81,11 @@ export const AnyInformationRoutes = () => {
           />
         </>
       ) : (
-        <>
-          <AnyInformationStack.Screen
-            name="Splash"
-            options={{headerShown: false}}
-            component={SplashScreen}
-          />
-          <AnyInformationStack.Screen
-            name="Login"
-            options={{headerShown: false}}
-            component={LoginScreen}
-          />
-          <AnyInformationStack.Screen
-            name="Register"
-            component={RegisterScreen}
-          />
-          <AnyInformationStack.Screen
-            name="NotFound"
-            component={NotFoundScreen}
-          />
-        </>
+        <AnyInformationStack.Screen
+          name="Splash"
+          options={{headerShown: false}}
+          component={SplashScreen}
+        />
       )}
     </AnyInformationStack.Navigator>
   );

@@ -1,9 +1,11 @@
 import React, {useState, useEffect, useRef} from 'react';
-import {View, Text, StyleSheet, Image} from 'react-native';
+import {View, Text, StyleSheet, Image, ActivityIndicator, TextInput} from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialIcons';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
 import {SafeAreaView} from 'react-native-safe-area-context';
 import VALUES from '../constants/values';
-import {SearchBar} from 'react-native-elements';
+
 import {FlatList} from 'react-native-gesture-handler';
 import {MenuList, PRE_LOGIN_SCREEN} from '../constants/images';
 
@@ -12,6 +14,7 @@ import {
   captureCustomEvent,
   captureScreenLoader,
   captureSearch,
+  fetchCurrentLocation,
   isEmptyObj,
   toTitleCase,
 } from '../utils';
@@ -20,7 +23,39 @@ import {TouchableWithoutFeedback} from 'react-native';
 export const ExploreScreen = props => {
   const [search, setSearch] = useState('');
   const [menuList, setMenuList] = useState(MenuList);
+  const [currentAddress, setCurrentAddress] = useState('');
+  const [locationLoading, setLocationLoading] = useState(true);
   const reff = useRef(null);
+
+  useEffect(() => {
+    fetchCurrentLocation(
+      async position => {
+        try {
+          const {latitude, longitude} = position.coords;
+          const response = await fetch(
+            `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=AIzaSyDvkk5TkxR0OPJHHfVH3YH4ZVaCMN97sJM`,
+          );
+          const data = await response.json();
+          if (data.results && data.results.length > 0) {
+            const components = data.results[0].address_components;
+            const locality = components.find(c =>
+              c.types.includes('locality'),
+            );
+            const area = components.find(c =>
+              c.types.includes('sublocality') || c.types.includes('neighborhood'),
+            );
+            const label = area?.long_name
+              ? `${area.long_name}, ${locality?.long_name || ''}`
+              : locality?.long_name || data.results[0].formatted_address;
+            setCurrentAddress(label);
+          }
+        } catch (_) {}
+        setLocationLoading(false);
+      },
+      () => setLocationLoading(false),
+    );
+  }, []);
+
   const updateSearch = e => {
     // console.log(e);
     let menus = [];
@@ -222,13 +257,42 @@ export const ExploreScreen = props => {
   return (
     <SafeAreaView style={styles.exploreContainer}>
       <View style={styles.searchContainer}>
-        <SearchBar
-          placeholder="Search ..."
-          onChangeText={updateSearch}
-          value={search}
-          lightTheme={true}
-          round={true}
-        />
+        <View style={styles.locationRow}>
+          <View style={styles.locationIconWrap}>
+            <Icon name="location-on" size={16} color={color.white} />
+          </View>
+          <View style={styles.locationTextWrap}>
+            <Text style={styles.locationLabel}>Your Location</Text>
+            {locationLoading ? (
+              <ActivityIndicator size="small" color={color.primary} />
+            ) : (
+              <Text style={styles.locationText} numberOfLines={1}>
+                {currentAddress || 'Location unavailable'}
+              </Text>
+            )}
+          </View>
+          <Icon name="keyboard-arrow-down" size={20} color={color.grey} />
+        </View>
+        <View style={styles.searchInputWrap}>
+          <Ionicons name="search" size={18} color={color.primary} style={styles.searchInputIcon} />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search nearby places..."
+            placeholderTextColor={color.grey}
+            value={search}
+            onChangeText={updateSearch}
+            returnKeyType="search"
+          />
+          {search.length > 0 && (
+            <Ionicons
+              name="close-circle"
+              size={18}
+              color={color.grey}
+              onPress={() => updateSearch('')}
+              style={styles.searchClearIcon}
+            />
+          )}
+        </View>
       </View>
       <View style={styles.listContainer}>
         <FlatList
@@ -250,7 +314,73 @@ const styles = StyleSheet.create({
     marginHorizontal: VALUES.miniHorizontalMargin,
   },
   searchContainer: {
-    marginVertical: VALUES.miniVerticalMargin,
+    marginTop: 0,
+    marginBottom: 8,
+    backgroundColor: color.white,
+    borderRadius: 14,
+    paddingHorizontal: 8,
+    paddingTop: 10,
+    paddingBottom: 4,
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+  },
+  locationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 6,
+    paddingVertical: 6,
+    marginBottom: 4,
+  },
+  locationIconWrap: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    backgroundColor: color.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 10,
+  },
+  locationTextWrap: {
+    flex: 1,
+  },
+  locationLabel: {
+    fontSize: 11,
+    color: color.grey,
+    marginBottom: 1,
+  },
+  locationText: {
+    fontSize: 13,
+    color: color.black,
+    fontFamily: VALUES.boldFont,
+  },
+  searchInputWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F4F6F9',
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginHorizontal: 2,
+    marginBottom: 4,
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+  },
+  searchInputIcon: {
+    marginRight: 8,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 14,
+    color: color.black,
+    padding: 0,
+    margin: 0,
+  },
+  searchClearIcon: {
+    marginLeft: 6,
+  },
+  searchBarText: {
+    color: color.black,
+    fontSize: 14,
   },
   listContainer: {
     flex: 1,
