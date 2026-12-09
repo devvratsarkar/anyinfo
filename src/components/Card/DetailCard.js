@@ -1,54 +1,25 @@
 import React from 'react';
-import {Alert, View, Text, StyleSheet, Image, Share} from 'react-native';
-import {Avatar} from 'react-native-elements';
-import {Divider} from 'react-native-elements';
+import {Alert, View, Text, StyleSheet, Image, Share, TouchableOpacity} from 'react-native';
 import {color} from '../../constants/color';
 import {CALL_DIRECTION_ICON} from '../../constants/images';
 import VALUES from '../../constants/values';
-import Icon from 'react-native-vector-icons/FontAwesome';
-import {Touchable} from 'react-native';
-import {useDispatch, useSelector} from 'react-redux';
-import {TouchableWithoutFeedback} from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 import {
   buildGoogleMapsDirectionsUrl,
   captureLogShare,
   getPlaceCoordinates,
   openMap,
 } from '../../utils';
-import {ActionTypes} from '../../constants/actionTypes';
-import {getToken, getTokenType} from '../../selectors/Login';
-import {createStructuredSelector} from 'reselect';
-
-const stateSelector = createStructuredSelector({
-  getToken: getToken,
-  getTokenType: getTokenType,
-});
 
 export const DetailCard = props => {
-  //   console.log(props);
   const coordinates = getPlaceCoordinates(props.item);
   const isOpen = props.item.opening_hours?.open_now ?? props.item.open_now;
 
-  const onShare = async (title, message, url) => {
+  const onShare = async (title, message) => {
     try {
-      const result = await Share.share({
-        message: message,
-        title: title,
-        url: url,
-      });
+      const result = await Share.share({message, title});
       if (result.action === Share.sharedAction) {
         captureLogShare(`sharing via ${result.activityType}`);
-
-        if (result.activityType) {
-          console.log('Inside Ac');
-          // shared with activity type of result.activityType
-        } else {
-          console.log('Inside Ac#####');
-          // shared
-        }
-      } else if (result.action === Share.dismissedAction) {
-        console.log('Inside Acxcvxcvvc');
-        // dismissed
       }
     } catch (error) {
       Alert.alert('Alert', error.message);
@@ -57,109 +28,75 @@ export const DetailCard = props => {
 
   return (
     <View style={styles.mainContainer}>
-      <View style={styles.cardContainer}>
-        <View style={styles.contentContainer}>
-          <Avatar
-            size="large"
-            rounded
-            overlayContainerStyle={{backgroundColor: color.primary}}
-            activeOpacity={0.7}
-            icon={{name: 'user', type: 'font-awesome', color: 'white'}}
-            containerStyle={{margin: VALUES.overAllMargin}}
-          />
-          <View style={styles.txtContainer}>
-            <Text style={styles.txt1}> {props.item.name}</Text>
-            <Text numberOfLines={3} style={styles.txt2}>
-              {props.item.vicinity}
-            </Text>
-            {/* <Text style={styles.txt3}> {props.item.contactNo}</Text> */}
-          </View>
-          <Divider
-            orientation="vertical"
-            width={1}
-            style={{
-              marginVertical: VALUES.lowVerticalMargin,
-              marginHorizontal: VALUES.miniHorizontalMargin,
-            }}
-          />
-          <View style={styles.ratingContainer}>
-            <Text style={styles.ratingTxt}>{props.item.km} </Text>
-            <Text style={styles.ratingBelowTxt}>KM</Text>
-          </View>
+      {/* Top section: name + address + km */}
+      <View style={styles.topRow}>
+        <View style={styles.avatarWrap}>
+          <Icon name="place" size={26} color={color.primary} />
         </View>
-        <View style={styles.detailContainer}>
-          <View style={styles.openNowContainer}>
-            <Text style={styles.openNowTxt}>OPEN NOW </Text>
-            <Text style={styles.yesNoTxt}>
-              {isOpen ? 'YES' : 'NO'}
-            </Text>
-          </View>
-
-          <View style={styles.controlContainer}>
-            <TouchableWithoutFeedback
-              onPress={() => props.proceedForCalling(props.item.place_id)}>
-              <View style={styles.callContainer}>
-                <Text style={styles.openNowTxt}>CALL </Text>
-                <Image style={styles.img} source={CALL_DIRECTION_ICON.call} />
-              </View>
-            </TouchableWithoutFeedback>
-            <TouchableWithoutFeedback
-              onPress={() =>
-                openMap(
-                  coordinates?.latitude,
-                  coordinates?.longitude,
-                  props.item.name,
-                )
-              }>
-              <View style={styles.directionContainer}>
-                <Text style={styles.openNowTxt}>NAVIGATE </Text>
-                <Image
-                  style={styles.img}
-                  source={CALL_DIRECTION_ICON.direction}
-                />
-              </View>
-            </TouchableWithoutFeedback>
-          </View>
+        <View style={styles.txtContainer}>
+          <Text style={styles.name} numberOfLines={2}>{props.item.name}</Text>
+          <Text style={styles.address} numberOfLines={2}>{props.item.vicinity}</Text>
+        </View>
+        <View style={styles.kmBadge}>
+          <Text style={styles.kmValue}>{props.item.km}</Text>
+          <Text style={styles.kmLabel}>KM</Text>
         </View>
       </View>
-      <View style={styles.controllerContainer}>
-        <TouchableWithoutFeedback
+
+      {/* Divider */}
+      <View style={styles.divider} />
+
+      {/* Status + actions row */}
+      <View style={styles.actionsRow}>
+        {/* Open Now badge */}
+        <View style={[styles.statusBadge, isOpen ? styles.statusOpen : styles.statusClosed, {flex: 0}]}>
+          <View style={[styles.statusDot, {backgroundColor: isOpen ? '#22C55E' : '#EF4444'}]} />
+          <Text style={[styles.statusTxt, {color: isOpen ? '#16A34A' : '#DC2626'}]}>
+            {isOpen ? 'Open Now' : 'Closed'}
+          </Text>
+        </View>
+
+        <View style={styles.actionBtns}>
+          {/* Call */}
+          <TouchableOpacity
+            style={styles.actionBtn}
+            onPress={() => props.proceedForCalling(props.item.place_id)}>
+            <Image style={styles.actionImg} source={CALL_DIRECTION_ICON.call} />
+            <Text style={styles.actionLabel}>Call</Text>
+          </TouchableOpacity>
+
+          {/* Navigate */}
+          <TouchableOpacity
+            style={styles.actionBtn}
+            onPress={() => openMap(coordinates?.latitude, coordinates?.longitude, props.item.name)}>
+            <Image style={styles.actionImg} source={CALL_DIRECTION_ICON.direction} />
+            <Text style={styles.actionLabel}>Navigate</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* Bottom divider */}
+      <View style={styles.divider} />
+
+      {/* Like / Share footer */}
+      <View style={styles.footer}>
+        <TouchableOpacity
+          style={styles.footerBtn}
           onPress={() => props.proceedForBookmark(props.item)}>
-          {props.favourite ? (
-            <View
-              style={{
-                flex: 1,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}>
-              <Icon
-                style={{marginHorizontal: VALUES.miniHorizontalMargin}}
-                name="trash"
-                color={color.black}
-                size={20}
-              />
-              <Text style={styles.controlTxt1}> Delete </Text>
-            </View>
-          ) : (
-            <View
-              style={{
-                flex: 1,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}>
-              <Icon
-                style={{marginHorizontal: VALUES.miniHorizontalMargin}}
-                name="heart"
-                color={props.item.bookmark ? color.secondary : color.grey}
-                size={20}
-              />
-              <Text style={styles.controlTxt1}> Like </Text>
-            </View>
-          )}
-        </TouchableWithoutFeedback>
-        <TouchableWithoutFeedback
+          <Icon
+            name={props.favourite ? 'delete' : 'favorite'}
+            size={20}
+            color={props.favourite ? '#EF4444' : (props.item.bookmark ? color.secondary : '#B0B8C8')}
+          />
+          <Text style={[styles.footerTxt, props.item.bookmark && !props.favourite && {color: color.secondary}]}>
+            {props.favourite ? 'Delete' : 'Like'}
+          </Text>
+        </TouchableOpacity>
+
+        <View style={styles.footerDivider} />
+
+        <TouchableOpacity
+          style={styles.footerBtn}
           onPress={() =>
             onShare(
               props.item.name,
@@ -167,28 +104,12 @@ export const DetailCard = props => {
                 '\n' +
                 props.item.vicinity +
                 '\n' +
-                buildGoogleMapsDirectionsUrl(
-                  coordinates?.latitude,
-                  coordinates?.longitude,
-                ),
+                buildGoogleMapsDirectionsUrl(coordinates?.latitude, coordinates?.longitude),
             )
           }>
-          <View
-            style={{
-              flex: 1,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
-            <Icon
-              style={{marginHorizontal: VALUES.miniHorizontalMargin}}
-              name="share-alt"
-              color={color.black}
-              size={20}
-            />
-            <Text style={styles.controlTxt2}> Share </Text>
-          </View>
-        </TouchableWithoutFeedback>
+          <Icon name="share" size={20} color="#64748B" />
+          <Text style={styles.footerTxt}>Share</Text>
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -196,127 +117,150 @@ export const DetailCard = props => {
 
 const styles = StyleSheet.create({
   mainContainer: {
-    flex: 1,
-    marginHorizontal: VALUES.miniHorizontalMargin,
-    marginVertical: VALUES.lowVerticalMargin,
+    marginHorizontal: 12,
+    marginVertical: 8,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#E8EDF2',
+    overflow: 'hidden',
   },
-  cardContainer: {
-    flex: 1,
-    borderRadius: 15,
-    backgroundColor: color.primary,
-  },
-
-  contentContainer: {
-    flex: 1,
+  topRow: {
     flexDirection: 'row',
-    // justifyContent: 'center',
+    alignItems: 'flex-start',
+    padding: 14,
+    gap: 10,
+  },
+  avatarWrap: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: '#EBF4FF',
+    justifyContent: 'center',
     alignItems: 'center',
+    flexShrink: 0,
   },
   txtContainer: {
     flex: 1,
   },
-  txt1: {
-    color: color.secondary,
-    fontFamily: 'Lato-Bold',
+  name: {
+    color: '#1A1A2E',
+    fontFamily: VALUES.boldFont,
+    fontSize: 14,
     fontWeight: '700',
-    marginVertical: VALUES.miniVerticalMargin,
+    marginBottom: 4,
+    lineHeight: 20,
   },
-  txt2: {
-    color: color.dull_white,
-    // fontWeight: '700',
-    fontFamily: 'Lato-Regular',
-    marginBottom: VALUES.miniVerticalMargin,
+  address: {
+    color: '#64748B',
+    fontFamily: VALUES.regularFont,
+    fontSize: 12,
+    lineHeight: 17,
   },
-  txt3: {
-    color: color.dull_white,
-    // fontWeight: '700',
-    fontFamily: 'Lato-Regular',
-    marginBottom: VALUES.miniVerticalMargin,
-  },
-  ratingContainer: {
-    // flex: 1,
+  kmBadge: {
     alignItems: 'center',
-    // justifyContent: 'center',
-    padding: 2,
-    // backgroundColor: 'red',
+    backgroundColor: '#EBF4FF',
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    flexShrink: 0,
   },
-  ratingTxt: {
-    color: color.secondary,
-    fontFamily: 'Lato Black',
-    fontSize: VALUES.largeFontSize,
-    lineHeight: VALUES.largeFontSize,
+  kmValue: {
+    color: color.primary,
+    fontFamily: VALUES.boldFont,
+    fontSize: 18,
+    fontWeight: '800',
+    lineHeight: 22,
   },
-  ratingBelowTxt: {
-    color: color.dull_white,
-    fontFamily: 'Lato-Regular',
-    marginBottom: VALUES.miniVerticalMargin,
+  kmLabel: {
+    color: color.primary,
+    fontSize: 10,
+    fontWeight: '600',
   },
-  openNowContainer: {
-    flex: 1,
-    marginLeft: VALUES.miniHorizontalMargin,
-    // marginHorizontal: VALUES.miniHorizontalMargin,
-    marginVertical: VALUES.miniVerticalMargin,
-    // alignItems: 'center',
+  divider: {
+    height: 1,
+    backgroundColor: '#F1F5F9',
   },
-  callContainer: {
-    flex: 1,
-    marginVertical: VALUES.miniVerticalMargin,
-    alignItems: 'center',
-
-    // marginHorizontal: VALUES.miniHorizontalMargin,
-  },
-  directionContainer: {
-    flex: 1,
-    marginVertical: VALUES.miniVerticalMargin,
-
-    // marginHorizontal: VALUES.miniHorizontalMargin,
-    alignItems: 'center',
-  },
-  detailContainer: {
-    flex: 1,
-
-    padding: VALUES.overAllPadding,
+  actionsRow: {
     flexDirection: 'row',
-    marginTop: VALUES.lowVerticalMargin,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    gap: 10,
   },
-  openNowTxt: {
-    color: color.dull_white,
-    fontFamily: 'Lato-Bold',
-    marginBottom: VALUES.miniVerticalMargin,
+  statusBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 20,
+    gap: 6,
+    alignSelf: 'flex-start',
+    borderWidth: 1,
   },
-  yesNoTxt: {
-    color: 'green',
-    fontFamily: 'Lato-Bold',
+  statusOpen: {
+    backgroundColor: '#F0FDF4',
+    borderColor: '#BBF7D0',
+  },
+  statusClosed: {
+    backgroundColor: '#FEF2F2',
+    borderColor: '#FECACA',
+  },
+  statusDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  statusTxt: {
+    fontSize: 13,
     fontWeight: '700',
-    // alignSelf: 'center',
-    marginHorizontal: VALUES.miniHorizontalMargin,
-    marginBottom: VALUES.miniVerticalMargin,
+    letterSpacing: 0.2,
   },
-  controlContainer: {
-    flex: 1,
+  actionBtns: {
     flexDirection: 'row',
+    gap: 8,
   },
-  img: {
-    width: 25,
-    height: 25,
+  actionBtn: {
+    alignItems: 'center',
+    backgroundColor: '#F8FAFC',
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  actionImg: {
+    width: 22,
+    height: 22,
     resizeMode: 'contain',
   },
-  controllerContainer: {
-    height: '15%',
+  actionLabel: {
+    fontSize: 10,
+    color: '#475569',
+    marginTop: 3,
+    fontWeight: '500',
+  },
+  footer: {
     flexDirection: 'row',
-    borderBottomLeftRadius: 15,
-    borderBottomRightRadius: 15,
-    backgroundColor: color.lime,
-    marginHorizontal: VALUES.miniHorizontalMargin,
+    alignItems: 'center',
   },
-  controlTxt1: {
-    fontFamily: 'Lato Bold',
-    color: color.secondary,
-    fontWeight: '700',
+  footerBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 11,
+    gap: 6,
   },
-  controlTxt2: {
-    fontFamily: 'Lato Bold',
-    color: color.secondary,
-    fontWeight: '700',
+  footerDivider: {
+    width: 1,
+    height: 20,
+    backgroundColor: '#E8EDF2',
+  },
+  footerTxt: {
+    fontSize: 13,
+    color: '#64748B',
+    fontWeight: '600',
   },
 });
