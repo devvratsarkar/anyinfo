@@ -59,12 +59,6 @@ export const AnyInformationRoutes = () => {
             component={MyTabs}
           />
           <AnyInformationStack.Screen
-            options={{headerShown: true}}
-            name="Detail"
-            component={DetailScreen}
-          />
-
-          <AnyInformationStack.Screen
             name="Account Detail"
             options={{headerShown: true}}
             component={AccountInfoScreen}
@@ -106,6 +100,11 @@ const ExploreRoute = () => {
         options={{headerShown: false}}
         name="Explore"
         component={ExploreScreen}
+      />
+      <ExploreStack.Screen
+        options={{headerShown: true}}
+        name="Detail"
+        component={DetailScreen}
       />
     </ExploreStack.Navigator>
   );
