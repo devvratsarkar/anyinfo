@@ -89,130 +89,41 @@ export const ExploreScreen = props => {
     console.log(key);
   };
 
-  const renderItem = ({item, index}) => {
-    // console.log(item);
-    if (Object.keys(item).length === 2) {
-      if (index % 3 === 0) {
-        // console.log('true', index);
-        if (!isEmptyObj(item)) {
-          return (
-            <View style={styles.splitContainer}>
-              <View style={styles.item1Container}>
-                <TouchableWithoutFeedback
-                  onPress={() => getInfo(item.item1.title)}>
-                  <View
-                    style={{
-                      flex: 1,
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                    }}>
-                    <Image
-                      style={styles.img}
-                      source={item.item1 && item.item1.img}
-                    />
+  const renderCard = (cardItem) => {
+    if (!cardItem || isEmptyObj(cardItem)) return null;
+    return (
+      <TouchableWithoutFeedback onPress={() => getInfo(cardItem.title)}>
+        <View style={styles.card}>
+          <View style={styles.imgWrap}>
+            <Image style={styles.img} source={cardItem.img} />
+          </View>
+          <View style={styles.cardTextWrap}>
+            <Text style={styles.txt} numberOfLines={1}>
+              {toTitleCase(cardItem.title)}
+            </Text>
+            {cardItem.desc ? (
+              <Text style={styles.cardDesc} numberOfLines={1}>
+                {cardItem.desc}
+              </Text>
+            ) : null}
+          </View>
+          <Icon name="chevron-right" size={20} color="#C5C5C5" />
+        </View>
+      </TouchableWithoutFeedback>
+    );
+  };
 
-                    <Text style={styles.txt}>
-                      {item.item1 && toTitleCase(item.item1.title)}
-                    </Text>
-                  </View>
-                </TouchableWithoutFeedback>
-              </View>
-
-              {item && item.item2 && (
-                <View style={styles.item2Container}>
-                  <TouchableWithoutFeedback
-                    onPress={() => getInfo(item.item2.title)}>
-                    <View
-                      style={{
-                        flex: 1,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                      }}>
-                      <Image
-                        style={styles.img}
-                        source={item.item2 && item.item2.img}
-                      />
-
-                      <Text style={styles.txt}>
-                        {item.item2 && toTitleCase(item.item2.title)}
-                      </Text>
-                    </View>
-                  </TouchableWithoutFeedback>
-                </View>
-              )}
-            </View>
-          );
-        }
-      } else {
-        // console.log('false', index);
-        if (!isEmptyObj(item)) {
-          return (
-            <View style={styles.splitContainer}>
-              <View style={styles.item11Container}>
-                <TouchableWithoutFeedback
-                  onPress={() => getInfo(item.item1.title)}>
-                  <View
-                    style={{
-                      flex: 1,
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                    }}>
-                    <Image
-                      style={styles.img}
-                      source={item.item1 && item.item1.img}
-                    />
-
-                    <Text style={styles.txt}>
-                      {item.item1 && toTitleCase(item.item1.title)}
-                    </Text>
-                  </View>
-                </TouchableWithoutFeedback>
-              </View>
-              {item && item.item2 && (
-                <View style={styles.item22Container}>
-                  <TouchableWithoutFeedback
-                    onPress={() => getInfo(item.item2.title)}>
-                    <View
-                      style={{
-                        flex: 1,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                      }}>
-                      <Image
-                        style={styles.img}
-                        source={item.item2 && item.item2.img}
-                      />
-
-                      <Text style={styles.txt}>
-                        {item.item2 && toTitleCase(item.item2.title)}
-                      </Text>
-                    </View>
-                  </TouchableWithoutFeedback>
-                </View>
-              )}
-            </View>
-          );
-        }
-      }
-    } else {
-      if (!isEmptyObj(item)) {
+  const renderItem = ({item}) => {
+    if (!isEmptyObj(item)) {
+      if (Object.keys(item).length === 2) {
         return (
-          <TouchableWithoutFeedback onPress={() => getInfo(item.item1.title)}>
-            <View style={styles.itemContainer}>
-              <Image style={styles.img} source={item.item1 && item.item1.img} />
-              <View
-                style={{
-                  flex: 1,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}>
-                <Text style={styles.txt}>
-                  {item.item1 && toTitleCase(item.item1.title)}
-                </Text>
-              </View>
-            </View>
-          </TouchableWithoutFeedback>
+          <>
+            {renderCard(item.item1)}
+            {item.item2 && renderCard(item.item2)}
+          </>
         );
+      } else {
+        return renderCard(item.item1);
       }
     }
   };
@@ -321,8 +232,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingTop: 10,
     paddingBottom: 4,
-    borderWidth: 1,
-    borderColor: '#E0E0E0',
+    // borderWidth: 1,
+    // borderColor: '#E0E0E0',
   },
   locationRow: {
     flexDirection: 'row',
@@ -384,70 +295,53 @@ const styles = StyleSheet.create({
   },
   listContainer: {
     flex: 1,
-  },
-  itemContainer: {
-    flex: 1,
-    padding: 10,
-    flexDirection: 'row',
-    backgroundColor: color.primary,
-    borderRadius: 15,
-    margin: 5,
-  },
-  itemFlexContainer: {
-    flex: 1,
-    padding: 15,
-    flexDirection: 'row',
-    backgroundColor: color.primary,
-    borderRadius: 30,
-    margin: 5,
-  },
-  img: {
-    width: 70,
-    height: 70,
-    resizeMode: 'contain',
-  },
-  txt: {
-    color: color.dull_white,
-    fontFamily: VALUES.boldFont,
-    fontSize: VALUES.smallFontSize,
-    justifyContent: 'center',
-    alignItems: 'center',
-    alignSelf: 'center',
+    backgroundColor: color.white,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+    overflow: 'hidden',
+    marginTop: 2,
   },
   splitContainer: {
-    flex: 1,
     flexDirection: 'row',
   },
-  item1Container: {
-    // width: '40%',
-    padding: 10,
+  card: {
+    backgroundColor: color.white,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0F0F0',
+  },
+  imgWrap: {
+    width: 46,
+    height: 46,
+    borderRadius: 12,
+    backgroundColor: '#E8F4FF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+    flexShrink: 0,
+  },
+  img: {
+    width: 30,
+    height: 30,
+    resizeMode: 'contain',
+  },
+  cardTextWrap: {
     flex: 1,
-
-    backgroundColor: color.primary,
-    borderRadius: 15,
-    margin: 5,
   },
-  item2Container: {
-    // width: '60%',
-    flex: 2,
-    padding: 10,
-    backgroundColor: color.primary,
-    borderRadius: 15,
-
-    margin: 5,
+  txt: {
+    color: '#1A1A2E',
+    fontFamily: VALUES.boldFont,
+    fontSize: 14,
+    letterSpacing: 0.1,
+    marginBottom: 2,
   },
-  item11Container: {
-    flex: 2,
-    padding: 10,
-    backgroundColor: color.primary,
-    borderRadius: 15,
-    margin: 5,
-  },
-  item22Container: {
-    flex: 1,
-    padding: 10,
-    backgroundColor: color.primary,
-    borderRadius: 15,
-    margin: 5,
+  cardDesc: {
+    color: color.grey,
+    fontSize: 12,
+    lineHeight: 16,
   },
 });

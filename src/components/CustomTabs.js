@@ -1,9 +1,14 @@
 import React from 'react';
-import {View, Text, TouchableOpacity} from 'react-native';
-import VALUES from '../constants/values';
+import {View, Text, TouchableOpacity, StyleSheet, Platform} from 'react-native';
 import {color} from '../constants/color';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 
-import Icon from 'react-native-vector-icons/FontAwesome';
+const ICONS = {
+  Explore: 'explore',
+  Favourite: 'favorite',
+  Map: 'map',
+  More: 'menu',
+};
 
 export function CustomTabs({state, descriptors, navigation}) {
   const focusedOptions = descriptors[state.routes[state.index].key].options;
@@ -13,14 +18,7 @@ export function CustomTabs({state, descriptors, navigation}) {
   }
 
   return (
-    <View
-      style={{
-        flexDirection: 'row',
-        padding: 10,
-        backgroundColor: color.secondary,
-        borderTopRightRadius: 20,
-        borderTopLeftRadius: 20,
-      }}>
+    <View style={styles.container}>
       {state.routes.map((route, index) => {
         const {options} = descriptors[route.key];
         const label =
@@ -38,7 +36,6 @@ export function CustomTabs({state, descriptors, navigation}) {
             target: route.key,
             canPreventDefault: true,
           });
-
           if (!isFocused && !event.defaultPrevented) {
             navigation.navigate(route.name);
           }
@@ -52,29 +49,56 @@ export function CustomTabs({state, descriptors, navigation}) {
             accessibilityLabel={options.tabBarAccessibilityLabel}
             testID={options.tabBarTestID}
             onPress={onPress}
-            style={{flex: 1}}>
-            <View style={{justifyContent: 'center', alignItems: 'center'}}>
+            style={styles.tab}>
+            <View style={[styles.iconWrap, isFocused && styles.iconWrapActive]}>
               <Icon
-                name={
-                  label === 'Explore'
-                    ? 'search-plus'
-                    : label === 'Favourite'
-                    ? 'heart'
-                    : label === 'Map'
-                    ? 'map-marker'
-                    : 'list'
-                }
-                size={24}
-                color={isFocused ? color.primary : color.dull_white}
+                name={ICONS[label] || 'circle'}
+                size={22}
+                color={isFocused ? color.white : '#B0B8C8'}
               />
-              <Text
-                style={{color: isFocused ? color.primary : color.dull_white}}>
-                {label}
-              </Text>
             </View>
+            <Text style={[styles.label, isFocused && styles.labelActive]}>
+              {label}
+            </Text>
           </TouchableOpacity>
         );
       })}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    backgroundColor: color.white,
+    paddingTop: 10,
+    paddingBottom: Platform.OS === 'ios' ? 24 : 10,
+    paddingHorizontal: 8,
+    borderTopWidth: 1,
+    borderTopColor: '#EEEEEE',
+  },
+  tab: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 3,
+  },
+  iconWrapActive: {
+    backgroundColor: color.primary,
+  },
+  label: {
+    fontSize: 11,
+    color: '#B0B8C8',
+  },
+  labelActive: {
+    color: color.primary,
+    fontWeight: '600',
+  },
+});
