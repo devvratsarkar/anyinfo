@@ -27,7 +27,7 @@ const stateSelector = createStructuredSelector({
   guestFlow: guestFlow,
 });
 
-const AnyInformationStack = createStackNavigator();
+const AppStack = createStackNavigator();
 
 const MoreScreenStack = createStackNavigator();
 
@@ -46,42 +46,42 @@ const MyTabs = () => {
   );
 };
 
-export const AnyInformationRoutes = () => {
+export const AppRoutes = () => {
   const {isUserLoginIn, guestFlow} = useSelector(stateSelector);
   // console.log('isLo', isUserLoginIn, guestFlow);
   return (
-    <AnyInformationStack.Navigator initialRouteName="Splash">
+    <AppStack.Navigator initialRouteName="Splash">
       {isUserLoginIn || guestFlow ? (
         <>
-          <AnyInformationStack.Screen
+          <AppStack.Screen
             name="Dashboard"
             options={{headerShown: false}}
             component={MyTabs}
           />
-          <AnyInformationStack.Screen
+          <AppStack.Screen
             name="Account Detail"
             options={{headerShown: true}}
             component={AccountInfoScreen}
           />
-          <AnyInformationStack.Screen
+          <AppStack.Screen
             name="Privacy"
             options={{headerShown: true}}
             component={PrivacyScreen}
           />
-          <AnyInformationStack.Screen
+          <AppStack.Screen
             name="Terms And Condition"
             options={{headerShown: true}}
             component={TermsAndConditionScreen}
           />
         </>
       ) : (
-        <AnyInformationStack.Screen
+        <AppStack.Screen
           name="Splash"
           options={{headerShown: false}}
           component={SplashScreen}
         />
       )}
-    </AnyInformationStack.Navigator>
+    </AppStack.Navigator>
   );
 };
 

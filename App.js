@@ -5,7 +5,7 @@ import {store} from './src/configureStore';
 import {NavigationContainer} from '@react-navigation/native';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 import {SystemBars} from 'react-native-edge-to-edge';
-import {AnyInformationRoutes} from './src/routes';
+import {AppRoutes} from './src/routes';
 
 const App = () => {
   return (
@@ -13,7 +13,7 @@ const App = () => {
       <SafeAreaProvider>
         <SystemBars style="auto" />
         <NavigationContainer>
-          <AnyInformationRoutes />
+          <AppRoutes />
         </NavigationContainer>
       </SafeAreaProvider>
     </Provider>

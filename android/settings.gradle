@@ -24,6 +24,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = 'AnyInformationApp'
+rootProject.name = 'Any Information'
 include ':app'
 includeBuild('../node_modules/@react-native/gradle-plugin')
