@@ -10,6 +10,7 @@ import {FlatList} from 'react-native-gesture-handler';
 import {MenuList, PRE_LOGIN_SCREEN} from '../constants/images';
 
 import {color} from '../constants/color';
+import {TEXT} from '../constants/text';
 import {
   captureCustomEvent,
   captureScreenLoader,
@@ -27,13 +28,14 @@ export const ExploreScreen = props => {
   const [locationLoading, setLocationLoading] = useState(true);
   const reff = useRef(null);
 
-  useEffect(() => {
+  const loadCurrentLocation = () => {
+    setLocationLoading(true);
     fetchCurrentLocation(
       async position => {
         try {
           const {latitude, longitude} = position.coords;
           const response = await fetch(
-            `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=AIzaSyDvkk5TkxR0OPJHHfVH3YH4ZVaCMN97sJM`,
+            `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${TEXT.GOOGLE_API_KEY}`,
           );
           const data = await response.json();
           if (data.results && data.results.length > 0) {
@@ -48,12 +50,20 @@ export const ExploreScreen = props => {
               ? `${area.long_name}, ${locality?.long_name || ''}`
               : locality?.long_name || data.results[0].formatted_address;
             setCurrentAddress(label);
+          } else {
+            console.warn('Reverse geocode returned no results:', data.status);
           }
-        } catch (_) {}
+        } catch (e) {
+          console.warn('Reverse geocode failed:', e);
+        }
         setLocationLoading(false);
       },
       () => setLocationLoading(false),
     );
+  };
+
+  useEffect(() => {
+    loadCurrentLocation();
   }, []);
 
   const updateSearch = e => {
@@ -168,22 +178,24 @@ export const ExploreScreen = props => {
   return (
     <SafeAreaView style={styles.exploreContainer}>
       <View style={styles.searchContainer}>
-        <View style={styles.locationRow}>
-          <View style={styles.locationIconWrap}>
-            <Icon name="location-on" size={16} color={color.white} />
+        <TouchableWithoutFeedback onPress={loadCurrentLocation}>
+          <View style={styles.locationRow}>
+            <View style={styles.locationIconWrap}>
+              <Icon name="location-on" size={16} color={color.white} />
+            </View>
+            <View style={styles.locationTextWrap}>
+              <Text style={styles.locationLabel}>Your Location</Text>
+              {locationLoading ? (
+                <ActivityIndicator size="small" color={color.primary} />
+              ) : (
+                <Text style={styles.locationText} numberOfLines={1}>
+                  {currentAddress || 'Location unavailable'}
+                </Text>
+              )}
+            </View>
+            <Icon name="keyboard-arrow-down" size={20} color={color.grey} />
           </View>
-          <View style={styles.locationTextWrap}>
-            <Text style={styles.locationLabel}>Your Location</Text>
-            {locationLoading ? (
-              <ActivityIndicator size="small" color={color.primary} />
-            ) : (
-              <Text style={styles.locationText} numberOfLines={1}>
-                {currentAddress || 'Location unavailable'}
-              </Text>
-            )}
-          </View>
-          <Icon name="keyboard-arrow-down" size={20} color={color.grey} />
-        </View>
+        </TouchableWithoutFeedback>
         <View style={styles.searchInputWrap}>
           <Ionicons name="search" size={18} color={color.primary} style={styles.searchInputIcon} />
           <TextInput
