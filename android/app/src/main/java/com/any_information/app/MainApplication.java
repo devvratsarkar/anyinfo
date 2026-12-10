@@ -1,4 +1,4 @@
-package com.anyinformation.app;
+package com.any_information.app;
 
 import android.app.Application;
 

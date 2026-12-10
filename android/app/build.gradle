@@ -24,9 +24,9 @@ android {
     buildToolsVersion VERSION_BUILD_TOOLS
     compileSdk VERSION_COMPILE_SDK.toInteger()
 
-    namespace "com.anyinformation.app"
+    namespace "com.any_information.app"
     defaultConfig {
-        applicationId "com.anyinformation.app"
+        applicationId "com.any_information.app"
         minSdk VERSION_MIN_SDK.toInteger()
         targetSdk VERSION_TARGET_SDK.toInteger()
             versionCode 33

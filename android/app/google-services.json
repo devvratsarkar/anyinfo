@@ -9,7 +9,7 @@
       "client_info": {
         "mobilesdk_app_id": "1:880265964362:android:69add098614a6cf4daafb3",
         "android_client_info": {
-          "package_name": "com.anyinformation.app"
+          "package_name": "com.any_information.app"
         }
       },
       "oauth_client": [
@@ -17,7 +17,7 @@
           "client_id": "880265964362-p9ck4ndc9rktemiohmlotvd5s7nopan0.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.anyinformation.app",
+            "package_name": "com.any_information.app",
             "certificate_hash": "32f6c70444a2f54028947e63d6be1506a70c79b5"
           }
         },

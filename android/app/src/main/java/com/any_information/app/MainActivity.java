@@ -1,4 +1,4 @@
-package com.anyinformation.app;
+package com.any_information.app;
 
 import com.facebook.react.ReactActivity;
 import com.facebook.react.ReactActivityDelegate;
