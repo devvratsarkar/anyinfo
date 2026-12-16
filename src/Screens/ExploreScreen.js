@@ -193,7 +193,7 @@ export const ExploreScreen = props => {
                 </Text>
               )}
             </View>
-            <Icon name="keyboard-arrow-down" size={20} color={color.grey} />
+            <Icon name="refresh" size={20} color={color.grey} />
           </View>
         </TouchableWithoutFeedback>
         <View style={styles.searchInputWrap}>
