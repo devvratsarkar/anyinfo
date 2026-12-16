@@ -80,3 +80,4 @@ src/secret.txt
 
 # CocoaPods
 /ios/Pods/
+android/any-information-keystore.properties

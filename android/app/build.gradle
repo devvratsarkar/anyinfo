@@ -4,7 +4,7 @@ plugins {
     id("com.google.gms.google-services")
 }
 
-def keystorePropertiesFile = rootProject.file('keystore.properties')
+def keystorePropertiesFile = rootProject.file('any-information-keystore.properties')
 def keystoreProperties = new Properties()
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
@@ -29,8 +29,8 @@ android {
         applicationId "com.any_information.app"
         minSdk VERSION_MIN_SDK.toInteger()
         targetSdk VERSION_TARGET_SDK.toInteger()
-            versionCode 33
-            versionName "10.0.23"
+            versionCode 1
+            versionName "1.0.0"
     }
 
     signingConfigs {
