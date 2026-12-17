@@ -45,8 +45,7 @@ anyinfo/
 ├── app.json                 App name
 ├── package.json             Scripts and libraries
 ├── assets/                  Images and loader animations
-├── android/                 Android native project
-├── ios/                     iOS native project
+├── android/                 Android native project (iOS project not set up in this repo)
 └── src/
     ├── routes/index.js      All screens and tabs
     ├── Screens/             Full screens
@@ -427,11 +426,13 @@ Uninstall the debug app from the phone before installing the release APK.
 
 ### Upload a new version to Google Play
 
-Play Store already has **32 (10.0.22)** live for `com.anyinformation.app`. This project is set to **33 (10.0.23)** in `android/app/build.gradle`. Use the same upload key as the live app. Do not publish the old draft app named "Any information".
+This repo publishes as **Any Information** (`com.any_information.app`) — a separate Play Store listing from the older app **Any Information: Nearby Places** (`com.anyinformation.app`). They are different apps with different keystores; do not mix them up.
 
-1. Confirm `android/app/build.gradle` still says `versionCode 33` and `versionName "10.0.23"`. Play rejects a file if the version code is not higher than the live one.
+Current release in `android/app/build.gradle`: **versionCode 1**, **versionName "1.0.0"**.
 
-2. Confirm `android/keystore.properties` is on this machine. The release build reads `myApp.keystore.file`, `myApp.keystore.password`, and `myApp.keystore.alias`. This file and the `.jks` stay out of git.
+1. Before each new upload, bump `versionCode` (and usually `versionName`) in `android/app/build.gradle`. Play rejects a file if the version code is not higher than the last uploaded one.
+
+2. Confirm `android/any-information-keystore.properties` is on this machine. The release build reads `myApp.keystore.file`, `myApp.keystore.password`, and `myApp.keystore.alias` from it, pointing at `android/any-information-release.keystore`. Both files stay out of git.
 
 3. Build the Play Store file (AAB, not the APK):
 
@@ -441,17 +442,15 @@ cd android && ./gradlew bundleRelease
 
 File: `android/app/build/outputs/bundle/release/app-release.aab`
 
-4. Open [Google Play Console](https://play.google.com/console) and select the live app **Any Information** (`com.anyinformation.app`).
+4. Open [Google Play Console](https://play.google.com/console) and select **Any Information** (`com.any_information.app`).
 
 5. Go to **Test and release → Production**.
 
 6. If **Create new release** is disabled, a draft release is already open. Open that draft and replace the bundle. Do not create a second release.
 
-7. Upload `app-release.aab`. Release name: `33 (10.0.23)`. Release notes can be: `Show distance on nearby results and fix open-now status.`
+7. Upload `app-release.aab`. Release name: match the new version code/name. Add release notes describing what changed.
 
-8. Click **Next**, then **Save and publish** (or **Start rollout to Production**). Managed publishing is off, so Google publishes it after review. Review often takes a few hours and sometimes 1–2 days. The current live app stays available until the new one is approved.
-
-Do not send the old Closed testing or Open testing drafts. Do not click **Remove changes** on the English (India) store listing if that review is still running.
+8. Click **Next** through the wizard to **"Ready to release,"** then **Save**. Back on **Publishing overview**, you still need to explicitly **submit the "Start full rollout" change** for review — saving the release alone does not send it for review. Managed publishing is off, so Google publishes it after review. Review often takes a few hours and sometimes 1–2 days.
 
 ### Folders you can delete
 
@@ -464,7 +463,5 @@ These are build output. The next build creates them again. Do not delete the `an
 | `android/build/`     | Other Gradle output                                 |
 | `android/.gradle/`   | Gradle cache                                        |
 | `node_modules/`      | Packages. Restore with `npm install`                |
-| `ios/build/`         | iOS build output                                    |
-| `ios/Pods/`          | iOS libraries. Restore with `cd ios && pod install` |
 
 
